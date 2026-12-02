@@ -232,20 +232,20 @@
   </div>
 </article>
 
-<!-- 4 · XP Touch Bar -->
+<!-- 4 · TouchBarViz -->
 <article class="entry entry-dark" id="xp-touch-bar" aria-labelledby="xp-title">
   <div class="wrap entry-inner">
     <aside class="rail" aria-label="About this project">
       <span class="no" aria-hidden="true">4</span>
-      <p>March 2026</p>
-      <p>Swift<br>ScreenCaptureKit<br>Accelerate, SpriteKit</p>
-      <p><a href="https://github.com/delta619/XPtouchbar" target="_blank" rel="noopener noreferrer">Code and README</a></p>
+      <p>November 2026</p>
+      <p>Swift<br>Core Audio process tap<br>Accelerate (vDSP)</p>
+      <p>Personal app, code private</p>
     </aside>
 
     <div class="body">
       <div class="text">
         <h2 id="xp-title">Something for the Touch Bar to do</h2>
-        <p>The Touch Bar on my MacBook mostly sat idle, so I wrote a menu bar app that turns it into an audio visualizer for whatever is playing. It has fourteen modes and eight colour themes.</p>
+        <p>The Touch Bar on my MacBook mostly sat idle, so I wrote TouchBarViz, a menu bar app that turns it into an audio visualizer for whatever the Mac is playing. It is a rewrite of an earlier attempt, and the part I cared about this time was that the picture should land on the beat.</p>
       </div>
 
       <figure class="fig fig-live xp-demo" aria-labelledby="xp-cap">
@@ -265,18 +265,18 @@
             <button type="button" data-theme="ice" aria-pressed="false">Ice</button>
           </div>
         </div>
-        <figcaption id="xp-cap"><b>Fig. 6</b> Four of the modes and four of the themes, drawn from a generated signal. Nothing here listens to your audio.</figcaption>
+        <figcaption id="xp-cap"><b>Fig. 6</b> A sketch of the idea: a few bar shapes and colour themes, drawn from a generated signal. Nothing here listens to your audio.</figcaption>
       </figure>
 
       <div class="text">
-        <aside class="note">512 samples at 48&nbsp;kHz is a little under 11&nbsp;ms, so the picture is never much further behind the sound than that.</aside>
-        <p>Getting at system audio on a Mac normally means installing a virtual audio driver. I used ScreenCaptureKit instead, which can tap whatever is playing with nothing extra installed. The trade is the permission dialog, where macOS asks for “Screen &amp; System Audio Recording”.</p>
-        <p>From there the samples go through a 4096-point FFT that re-runs every 512 samples. SpriteKit draws the result into a strip 30 points tall, and a private framework, DFRFoundation, puts that strip on the bar.</p>
+        <aside class="note">From a click reaching the tap to the beat being drawn took 55&nbsp;ms at first and 36&nbsp;ms after tuning. The speakers add 18&nbsp;ms of their own, so what you see trails what you hear by about 35&nbsp;ms.</aside>
+        <p>Getting at system audio on a Mac normally means installing a virtual audio driver. TouchBarViz uses a Core Audio process tap instead, which listens to the default output with nothing extra installed. The trade is the permission dialog, where macOS asks for “Screen &amp; System Audio Recording”.</p>
+        <p>The samples go through a 2048-point FFT in Accelerate, sixty times a second, into log-spaced, A-weighted bands with automatic gain, so a quiet song and a loud one both fill the bar. Kicks, snares and hi-hats each get their own onset detector, and the main style turns those into waves and sparkles. To catch hits early, beats are read from the newest 512 samples with a window tapered only on the old side. Core Graphics draws a strip 30 points tall, and a private framework, DFRFoundation, puts it on the bar.</p>
         <ol class="pipeline" aria-label="How audio reaches the Touch Bar">
           <li>System audio</li>
-          <li>ScreenCaptureKit</li>
-          <li>4096-point FFT</li>
-          <li>SpriteKit scene</li>
+          <li>Core Audio tap</li>
+          <li>2048-point FFT</li>
+          <li>Beat detection</li>
           <li>Touch Bar</li>
         </ol>
       </div>
